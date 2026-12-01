@@ -1,25 +1,3 @@
-# Why this sequence differs from the Python sockets (RoboDK) version:
-#
-# In the sockets/RoboDK sequence each step is a moveJ or moveL command. moveL
-# makes the tool follow a straight line in Cartesian space, and the start and
-# end poses are fixed joint configurations (moveJ), so the arm always returns
-# to the same posture and the path between poses is predictable.
-#
-# In ROS 2 every step is only a target pose. The server solves inverse
-# kinematics (IK) for it and MoveIt 2 plans the movement in joint space, so
-# the tool does NOT follow a straight line between two distant poses. With the
-# same few poses, large orientation changes (e.g. rpy [90,0,0] -> [0,0,90])
-# made the wrist rotate a lot, the arm sweep through the table area and the
-# motion look unnatural.
-#
-# Changes made because of these differences:
-# - The tool orientation is kept constant (rpy [90, 0, 0]) in all steps and
-#   only the position changes.
-# - Every step uses the same seed_joints with seed_from_joint_states: false, so
-#   IK always returns the same arm configuration.
-# - The gesture is done at a higher Z than in 1a, with intermediate waypoints
-#   (move_towards_person, move_back), to avoid crossing the table.
-
 common:
   execute: true
   group_name: ur_manipulator
@@ -40,39 +18,35 @@ steps:
     duration: 4.0
     sleep_after: 1.0
 
-  - name: move_towards_person
-    target_xyz: [-200, -400, 550]
-    target_rpy: [90.0, 0.0, 0.0]
-    seed_from_joint_states: false
-    seed_joints: [-60, -65, -100, 170, -60, 0]
+  - name: approach_give5
+    target_xyz: [-400, -250, 550]
+    target_rpy: [0.0, 0.0, 90.0]
+    seed_from_joint_states: true
     duration: 3.0
     sleep_after: 0.5
 
-  - name: give5_hand_in
-    target_xyz: [-300, -300, 600]
-    target_rpy: [90.0, 0.0, 0.0]
-    seed_from_joint_states: false
-    seed_joints: [-60, -65, -100, 170, -60, 0]
-    duration: 3.0
-    sleep_after: 0.5
-
-  - name: give5_wave_out
-    target_xyz: [-300, -450, 600]
-    target_rpy: [90.0, 0.0, 0.0]
-    seed_from_joint_states: false
-    seed_joints: [-60, -65, -100, 170, -60, 0]
-    duration: 3.0
-    sleep_after: 0.5
-
-  - name: move_back
-    target_xyz: [-200, -400, 550]
-    target_rpy: [90.0, 0.0, 0.0]
-    seed_from_joint_states: false
-    seed_joints: [-60, -65, -100, 170, -60, 0]
-    duration: 3.0
+   - name: approach_give5_turn          # giro intermedio, ahora hacia el yaw final (0)
+    target_xyz: [-400, -250, 550]
+    target_rpy: [45.0, 0.0, 45.0]
+    seed_from_joint_states: true
+    duration: 2.0
     sleep_after: 0.0
 
-  - name: init
+  - name: approach_give5_2
+    target_xyz: [-400, -500, 550]
+    target_rpy: [90.0, 0.0, 0.0]
+    seed_from_joint_states: true
+    duration: 3.0
+    sleep_after: 0.5
+
+  - name: approach_give5_3             # Y vuelve a -500: la mano avanza hacia las puntas
+    target_xyz: [-400, -800, 550]
+    target_rpy: [90.0, 0.0, 0.0]
+    seed_from_joint_states: true
+    duration: 3.0
+    sleep_after: 0.5
+
+  - name: init                         # vuelve a la configuración exacta del inicio
     target_xyz: [0, -400, 500]
     target_rpy: [90.0, 0.0, 0.0]
     seed_from_joint_states: false
