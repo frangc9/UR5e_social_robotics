@@ -25,7 +25,7 @@ steps:
     duration: 3.0
     sleep_after: 0.5
 
-   - name: approach_give5_turn          # giro intermedio, ahora hacia el yaw final (0)
+   - name: approach_give5_turn          
     target_xyz: [-400, -250, 550]
     target_rpy: [45.0, 0.0, 45.0]
     seed_from_joint_states: true
@@ -39,14 +39,14 @@ steps:
     duration: 3.0
     sleep_after: 0.5
 
-  - name: approach_give5_3             # Y vuelve a -500: la mano avanza hacia las puntas
+  - name: approach_give5_3             
     target_xyz: [-400, -800, 550]
     target_rpy: [90.0, 0.0, 0.0]
     seed_from_joint_states: true
     duration: 3.0
     sleep_after: 0.5
 
-  - name: init                         # vuelve a la configuración exacta del inicio
+  - name: init                        
     target_xyz: [0, -400, 500]
     target_rpy: [90.0, 0.0, 0.0]
     seed_from_joint_states: false
